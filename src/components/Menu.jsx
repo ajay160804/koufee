@@ -19,11 +19,11 @@ export default function Menu() {
   const daftar = data.filter((m) => m.kategori === aktif)
 
   return (
-    <section className="menu" id="menu" data-reveal="scale" style={{ marginTop: 84 }}>
+    <section className="menu" id="menu">
       <div className="wrap">
         <div className="head" data-reveal="up">
           <h2>Menu yang paling sering dipesan</h2>
-          <p>Daftar singkat dari menu andalan kami. Menu lengkap dan harga terbaru ada di Google Maps.</p>
+          <p>Daftar singkat dari menu andalan kami. Menu lengkap dan harga terbaru ada di Google Maps</p>
         </div>
         <div className="tabs" role="tablist" aria-label="Kategori menu" data-reveal="up" style={{ '--d': '80ms' }}>
           {kategori.map((k) => (

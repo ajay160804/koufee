@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { bannerSlides } from '../data/banner'
+import { useBuka, teksBuka } from '../hooks/useBuka'
 
 const IMAGE_DURATION_MS = 5500
 
 export default function HeroBanner() {
   const slides = bannerSlides
+  const buka = useBuka()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -90,14 +92,11 @@ export default function HeroBanner() {
 
   if (!total) return null
 
-  const counterLabel = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
-
   return (
     <section className="banner-wrap" id="top" aria-label="Galeri video dan foto Koufee">
       <div className="wrap">
         <div
           className="banner"
-          data-reveal="scale"
           tabIndex={0}
           onKeyDown={handleKeyDown}
           onMouseEnter={() => setHovered(true)}
@@ -150,11 +149,12 @@ export default function HeroBanner() {
           <div className="banner-scrim" aria-hidden="true" />
 
           <div className="banner-top">
-            <div className="banner-badge">
-              <span className="banner-count">{counterLabel}</span>
-              <span className="banner-sep" aria-hidden="true">·</span>
-              <span>{active.tag}</span>
-              <span className="banner-kind">{isVideoActive ? 'Video' : 'Foto'}</span>
+            <div className="banner-pills">
+              <span className="pill-status">
+                <span className={'dot' + (buka ? ' on' : '')} />
+                {teksBuka(buka)}
+              </span>
+              <span className="pill-status">{active.tag}</span>
             </div>
 
             <div className="banner-tools">
@@ -167,13 +167,13 @@ export default function HeroBanner() {
                   title={muted ? 'Nyalakan suara' : 'Bisukan'}
                 >
                   {muted ? (
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M11 5 6 9H2v6h4l5 4V5Z" />
                       <path d="m22 9-6 6" />
                       <path d="m16 9 6 6" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M11 5 6 9H2v6h4l5 4V5Z" />
                       <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                       <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
@@ -211,7 +211,7 @@ export default function HeroBanner() {
                 onClick={goPrev}
                 aria-label="Slide sebelumnya"
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
@@ -221,7 +221,7 @@ export default function HeroBanner() {
                 onClick={goNext}
                 aria-label="Slide berikutnya"
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </button>

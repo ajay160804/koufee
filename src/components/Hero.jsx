@@ -1,48 +1,27 @@
-import { useEffect, useState } from 'react'
 import { WA_LINK, ADDRESS_SHORT } from '../config'
-
-function useBuka() {
-  const [buka, setBuka] = useState(null)
-  useEffect(() => {
-    const hitung = () => {
-      const jam = new Date(
-        new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' })
-      ).getHours()
-      setBuka(jam >= 8 && jam < 24)
-    }
-    hitung()
-    const t = setInterval(hitung, 60000)
-    return () => clearInterval(t)
-  }, [])
-  return buka
-}
+import { useBuka } from '../hooks/useBuka'
 
 export default function Hero() {
   const buka = useBuka()
-  const teks =
-    buka === null ? 'Cek jam buka…'
-    : buka ? 'Buka sekarang, tutup 24.00'
-    : 'Tutup sekarang, buka lagi 08.00'
 
   return (
     <header className="hero">
-      <div className="wrap">
-        <div data-reveal="left">
+      <div className="wrap hero-grid">
+        <div data-reveal="up">
           <h1>Ngopi dulu, makan juga, nongkrongnya belakangan.</h1>
           <p className="lead">
             Kopi, matcha, dimsum, dan pastry di Taman Pahlawan, Purwakarta. Buka setiap hari sampai tengah malam.
           </p>
-          <div className="cta">
-            <a className="btn solid" href={WA_LINK} target="_blank" rel="noopener noreferrer">Reservasi lewat WhatsApp</a>
-            <a className="btn line" href="#menu">Lihat menu</a>
+          <div className="cta" data-hide-fab>
+            <a className="btn btn-lime" href={WA_LINK} target="_blank" rel="noopener noreferrer">Reservasi lewat WhatsApp</a>
+            <a className="btn btn-ghost-light" href="#menu">Lihat menu</a>
           </div>
         </div>
-        <aside className="card" data-reveal="right" style={{ '--d': '120ms' }} aria-label="Info singkat">
-          <div className="status">
+        <aside className="info-card" data-reveal="up" style={{ '--d': '120ms' }} aria-label="Info singkat">
+          <span className="pill-status tint">
             <span className={'dot' + (buka ? ' on' : '')} />
-            <span>{teks}</span>
-          </div>
-          <hr />
+            {buka === null ? 'Cek jam buka' : buka ? 'Buka sekarang, tutup 24.00' : 'Tutup sekarang, buka lagi 08.00'}
+          </span>
           <dl>
             <div><dt>Jam buka</dt><dd>Setiap hari, 08.00–24.00 WIB</dd></div>
             <div><dt>Kisaran harga</dt><dd>Rp25.000–50.000 per orang</dd></div>
