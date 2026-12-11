@@ -3,7 +3,7 @@ import { WA_LINK } from '../config'
 
 // Satu pill aksi utama. Tersembunyi saat tombol Reservasi lain sudah terlihat di layar
 // (elemen bertanda data-hide-fab), supaya tidak ada dua tombol yang sama sekaligus.
-export default function FloatingAction() {
+export default function FloatingAction({ waLink = WA_LINK }) {
   const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function FloatingAction() {
 
   return (
     <div className={'fab' + (hidden ? '' : ' show')}>
-      <a href={WA_LINK} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined}>
+      <a href={waLink || WA_LINK} target="_blank" rel="noopener noreferrer" tabIndex={hidden ? -1 : undefined}>
         Reservasi
         <span className="fab-arrow" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

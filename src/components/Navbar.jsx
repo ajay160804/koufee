@@ -7,7 +7,7 @@ const LINKS = [
   { id: 'kunjungi', label: 'Lokasi' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ waLink = WA_LINK }) {
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState(null)
   const [open, setOpen] = useState(false)
@@ -76,7 +76,7 @@ export default function Navbar() {
             ))}
           </div>
           <div className="nav-actions">
-            <a className="nav-cta" href={WA_LINK} target="_blank" rel="noopener noreferrer">
+            <a className="nav-cta" href={waLink || WA_LINK} target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="17" rx="2" />
                 <path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4" />
@@ -121,7 +121,7 @@ export default function Navbar() {
           </ul>
           <a
             className="mobile-cta"
-            href={WA_LINK}
+            href={waLink || WA_LINK}
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={open ? 0 : -1}

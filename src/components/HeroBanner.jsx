@@ -4,21 +4,24 @@ import { useBuka, teksBuka } from '../hooks/useBuka'
 
 const IMAGE_DURATION_MS = 5500
 
-export default function HeroBanner() {
-  const slides = bannerSlides
+export default function HeroBanner({ slides = bannerSlides }) {
+  const list = Array.isArray(slides) && slides.length ? slides : bannerSlides
   const buka = useBuka()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [hovered, setHovered] = useState(false)
   const [muted, setMuted] = useState(true)
   const [failedVideos, setFailedVideos] = useState({})
   const videoRefs = useRef({})
   const touchStartX = useRef(null)
 
-  const total = slides.length
-  const active = slides[index] || slides[0]
+  const total = list.length
+  const safeIndex = index < total ? index : 0
+  const active = list[safeIndex] || list[0]
   const isVideoActive = active?.type === 'video' && !failedVideos[active.id]
-  const effectivelyPaused = paused || hovered
+
+  useEffect(() => {
+    if (index >= total) setIndex(0)
+  }, [index, total])
 
   const goTo = useCallback(
     (nextIndex) => {
@@ -28,17 +31,17 @@ export default function HeroBanner() {
     [total]
   )
 
-  const goNext = useCallback(() => goTo(index + 1), [goTo, index])
-  const goPrev = useCallback(() => goTo(index - 1), [goTo, index])
+  const goNext = useCallback(() => goTo(safeIndex + 1), [goTo, safeIndex])
+  const goPrev = useCallback(() => goTo(safeIndex - 1), [goTo, safeIndex])
 
   // Sinkronkan pemutaran video aktif dan hentikan video lain.
   useEffect(() => {
-    slides.forEach((slide, i) => {
+    list.forEach((slide, i) => {
       const vid = videoRefs.current[slide.id]
       if (!vid) return
       vid.muted = muted
-      if (i === index && !failedVideos[slide.id]) {
-        if (effectivelyPaused) {
+      if (i === safeIndex && !failedVideos[slide.id]) {
+        if (paused) {
           vid.pause()
         } else {
           if (vid.ended || vid.currentTime > 0.2) {
@@ -52,16 +55,16 @@ export default function HeroBanner() {
         vid.pause()
       }
     })
-  }, [index, muted, effectivelyPaused, failedVideos, slides])
+  }, [safeIndex, muted, paused, failedVideos, list])
 
   // Auto-advance untuk slide gambar (atau video yang fallback ke gambar).
   useEffect(() => {
-    if (total <= 1 || effectivelyPaused || isVideoActive) return
+    if (total <= 1 || paused || isVideoActive) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     if (reduced) return
     const timer = setTimeout(goNext, IMAGE_DURATION_MS)
     return () => clearTimeout(timer)
-  }, [index, total, effectivelyPaused, isVideoActive, goNext])
+  }, [safeIndex, total, paused, isVideoActive, goNext])
 
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowRight') {
@@ -99,14 +102,12 @@ export default function HeroBanner() {
           className="banner"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           <div className="banner-stage">
-            {slides.map((slide, i) => {
-              const isActive = i === index
+            {list.map((slide, i) => {
+              const isActive = i === safeIndex
               const useFallbackImage = slide.type === 'video' && failedVideos[slide.id]
               return (
                 <div
@@ -128,7 +129,7 @@ export default function HeroBanner() {
                       loop={total === 1}
                       preload={isActive ? 'auto' : 'metadata'}
                       onEnded={() => {
-                        if (total > 1 && !effectivelyPaused) goNext()
+                        if (total > 1 && !paused) goNext()
                       }}
                       onError={() => {
                         setFailedVideos((prev) => ({ ...prev, [slide.id]: true }))
@@ -236,14 +237,14 @@ export default function HeroBanner() {
 
             {total > 1 && (
               <div className="banner-dots" role="tablist" aria-label="Pilih slide banner">
-                {slides.map((slide, i) => (
+                {list.map((slide, i) => (
                   <button
                     key={slide.id}
                     type="button"
                     role="tab"
-                    aria-selected={i === index}
+                    aria-selected={i === safeIndex}
                     aria-label={`Slide ${i + 1}: ${slide.tag}`}
-                    className={'banner-dot' + (i === index ? ' is-active' : '')}
+                    className={'banner-dot' + (i === safeIndex ? ' is-active' : '')}
                     onClick={() => goTo(i)}
                   >
                     <span aria-hidden="true" />

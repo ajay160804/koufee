@@ -1,8 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Saat dev, request /api/* diteruskan ke server PHP (php -S localhost:8000 di folder panel)
+const panelProxy = {
+  '/api': {
+    target: 'http://localhost',
+    changeOrigin: true,
+    rewrite: (path) => '/koufee_panel' + path,
+  },
+}
+
+// Saat dev & preview, request /api/* diteruskan ke koufee_panel (http://localhost/koufee_panel/api/*)
 export default defineConfig({
   plugins: [react()],
-  server: { proxy: { '/api': 'http://localhost:8000' } },
+  server: { proxy: panelProxy },
+  preview: { proxy: panelProxy },
 })

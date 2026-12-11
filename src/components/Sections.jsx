@@ -8,6 +8,7 @@ function formatComma(value, decimals) {
 
 function CountNum({ target, decimals = 1, suffix = '' }) {
   const ref = useRef(null)
+  const startedRef = useRef(false)
   const [val, setVal] = useState(() => {
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     return reduced ? target : 0
@@ -17,17 +18,16 @@ function CountNum({ target, decimals = 1, suffix = '' }) {
     const el = ref.current
     if (!el) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
+    if (reduced || startedRef.current) {
       setVal(target)
       return
     }
 
     let rafId = 0
-    let done = false
 
     const startAnim = () => {
-      if (done) return
-      done = true
+      if (startedRef.current) return
+      startedRef.current = true
       const start = performance.now()
       const duration = 850
       const step = (now) => {
@@ -65,22 +65,32 @@ function CountNum({ target, decimals = 1, suffix = '' }) {
   )
 }
 
-export function Strip() {
+export function Strip({ socialProof = null }) {
+  const sp = socialProof || {
+    gofoodRating: 4.8,
+    gofoodVotes: 'Rating di GoFood, dari 131 suara',
+    grabRating: 4.8,
+    grabReviews: 'Rating di Grab Dine Out, dari 498 ulasan',
+    igFollowers: 4.5,
+    igSuffix: 'rb',
+    igLabel: 'Pengikut di Instagram @koufeee',
+  }
+
   return (
     <div className="strip-sec">
       <div className="wrap">
         <div className="strip">
           <div data-reveal="up" style={{ '--d': '0ms' }}>
-            <CountNum target={4.8} />
-            <span>Rating di GoFood, dari 131 suara</span>
+            <CountNum target={sp.gofoodRating} />
+            <span>{sp.gofoodVotes}</span>
           </div>
           <div data-reveal="up" style={{ '--d': '80ms' }}>
-            <CountNum target={4.8} />
-            <span>Rating di Grab Dine Out, dari 498 ulasan</span>
+            <CountNum target={sp.grabRating} />
+            <span>{sp.grabReviews}</span>
           </div>
           <div data-reveal="up" style={{ '--d': '160ms' }}>
-            <CountNum target={4.5} suffix="rb" />
-            <span>Pengikut di Instagram @koufeee</span>
+            <CountNum target={sp.igFollowers} suffix={sp.igSuffix} />
+            <span>{sp.igLabel}</span>
           </div>
         </div>
         <Chips />
@@ -120,17 +130,19 @@ function Stars({ count }) {
   )
 }
 
-export function Ulasan() {
+export function Ulasan({ section = null, reviews = ulasan }) {
+  const list = Array.isArray(reviews) && reviews.length ? reviews : ulasan
+
   return (
     <section id="ulasan">
       <div className="wrap">
         <div className="head" data-reveal="up">
-          <h2>Kata mereka yang sudah mampir</h2>
-          <p>Ulasan asli dari Google Maps</p>
+          <h2>{section?.title || 'Kata mereka yang sudah mampir'}</h2>
+          <p>{section?.subtitle || 'Ulasan asli dari Google Maps'}</p>
         </div>
         <div className="rev">
-          {ulasan.map((u, i) => (
-            <figure key={u.teks} data-reveal="up" style={{ '--d': `${i * 80}ms` }}>
+          {list.map((u, i) => (
+            <figure key={u.id ?? u.teks} data-reveal="up" style={{ '--d': `${i * 80}ms` }}>
               <Stars count={u.bintang} />
               <blockquote>“{u.teks}”</blockquote>
               <figcaption>{u.ket}</figcaption>
@@ -142,34 +154,44 @@ export function Ulasan() {
   )
 }
 
-export function Kunjungi() {
+export function Kunjungi({
+  section = null,
+  waLink = WA_LINK,
+  mapsLink = MAPS_LINK,
+  addressFull = ADDRESS_FULL,
+  openingHours = 'Setiap hari, 08.00–24.00 WIB',
+  phoneDisplay = PHONE_DISPLAY,
+  phoneTel = PHONE_TEL,
+  igHandle = '@koufeee',
+  igUrl = IG_LINK,
+}) {
   return (
     <section className="visit" id="kunjungi" data-hide-fab>
       <div className="wrap">
         <div data-reveal="up">
-          <h2>Datang sendiri, ajak teman, atau booking meja dulu</h2>
-          <p>Untuk acara atau rombongan, kirim pesan lewat WhatsApp supaya mejanya kami siapkan.</p>
+          <h2>{section?.title || 'Datang sendiri, ajak teman, atau booking meja dulu'}</h2>
+          <p>{section?.description || 'Untuk acara atau rombongan, kirim pesan lewat WhatsApp supaya mejanya kami siapkan.'}</p>
           <div className="cta">
-            <a className="btn btn-lime" href={WA_LINK} target="_blank" rel="noopener noreferrer">Chat untuk reservasi</a>
-            <a className="btn btn-ghost-light" href={MAPS_LINK} target="_blank" rel="noopener noreferrer">Petunjuk arah</a>
+            <a className="btn btn-lime" href={waLink || WA_LINK} target="_blank" rel="noopener noreferrer">Chat untuk reservasi</a>
+            <a className="btn btn-ghost-light" href={mapsLink || MAPS_LINK} target="_blank" rel="noopener noreferrer">Petunjuk arah</a>
           </div>
         </div>
         <dl className="facts">
-          <div data-reveal="up" style={{ '--d': '0ms' }}><dt>Alamat</dt><dd>{ADDRESS_FULL}</dd></div>
-          <div data-reveal="up" style={{ '--d': '60ms' }}><dt>Jam buka</dt><dd>Setiap hari, 08.00–24.00 WIB</dd></div>
-          <div data-reveal="up" style={{ '--d': '120ms' }}><dt>Telepon dan WhatsApp</dt><dd><a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a></dd></div>
-          <div data-reveal="up" style={{ '--d': '180ms' }}><dt>Instagram</dt><dd><a href={IG_LINK} target="_blank" rel="noopener noreferrer">@koufeee</a></dd></div>
+          <div data-reveal="up" style={{ '--d': '0ms' }}><dt>Alamat</dt><dd>{addressFull}</dd></div>
+          <div data-reveal="up" style={{ '--d': '60ms' }}><dt>Jam buka</dt><dd>{openingHours}</dd></div>
+          <div data-reveal="up" style={{ '--d': '120ms' }}><dt>Telepon dan WhatsApp</dt><dd><a href={`tel:${phoneTel}`}>{phoneDisplay}</a></dd></div>
+          <div data-reveal="up" style={{ '--d': '180ms' }}><dt>Instagram</dt><dd><a href={igUrl || IG_LINK} target="_blank" rel="noopener noreferrer">{igHandle}</a></dd></div>
         </dl>
       </div>
     </section>
   )
 }
 
-export function Footer() {
+export function Footer({ tagline = '© 2026 Koufee Coffee Shop Purwakarta' }) {
   return (
     <footer>
       <div className="wrap">
-        <span>© 2026 Koufee Coffee Shop Purwakarta</span>
+        <span>{tagline}</span>
         <span>Desain demo, bukan situs resmi</span>
       </div>
     </footer>

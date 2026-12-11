@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 
 // Satu animasi masuk per elemen: fade dan naik sedikit, sekali saja.
-export function useScrollMotion() {
+export function useScrollMotion(dep = 0) {
   useEffect(() => {
-    const targets = Array.from(document.querySelectorAll('[data-reveal]'))
+    const targets = Array.from(document.querySelectorAll('[data-reveal]:not(.is-in)'))
+    if (!targets.length) return
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     if (reduced || !('IntersectionObserver' in window)) {
@@ -24,5 +25,5 @@ export function useScrollMotion() {
     )
     targets.forEach((el) => io.observe(el))
     return () => io.disconnect()
-  }, [])
+  }, [dep])
 }
