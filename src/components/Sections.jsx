@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ulasan } from '../data/menu'
-import { WA_LINK, MAPS_LINK, IG_LINK, PHONE_DISPLAY, PHONE_TEL, ADDRESS_FULL } from '../config'
+import { WA_LINK, MAPS_LINK, REVIEW_LINK, IG_LINK, PHONE_DISPLAY, PHONE_TEL, ADDRESS_FULL, ADDRESS_SHORT } from '../config'
+import QrCode from './QrCode'
 
 function formatComma(value, decimals) {
   return value.toFixed(decimals).replace('.', ',')
@@ -130,24 +130,39 @@ function Stars({ count }) {
   )
 }
 
-export function Ulasan({ section = null, reviews = ulasan }) {
-  const list = Array.isArray(reviews) && reviews.length ? reviews : ulasan
+export function Ulasan({
+  reviewLink = REVIEW_LINK,
+  outletName = 'Koufee Coffee Shop Purwakarta',
+  addressShort = ADDRESS_SHORT,
+}) {
+  const targetUrl = reviewLink || REVIEW_LINK
 
   return (
     <section id="ulasan">
       <div className="wrap">
-        <div className="head" data-reveal="up">
-          <h2>{section?.title || 'Kata mereka yang sudah mampir'}</h2>
-          <p>{section?.subtitle || 'Ulasan asli dari Google Maps'}</p>
-        </div>
-        <div className="rev">
-          {list.map((u, i) => (
-            <figure key={u.id ?? u.teks} data-reveal="up" style={{ '--d': `${i * 80}ms` }}>
-              <Stars count={u.bintang} />
-              <blockquote>“{u.teks}”</blockquote>
-              <figcaption>{u.ket}</figcaption>
-            </figure>
-          ))}
+        <div className="rev-qr" data-reveal="up">
+          <div className="rev-qr-copy">
+            <span className="rev-qr-badge">
+              <Stars count={5} />
+              Google Maps
+            </span>
+            <h3>Habis mampir? Kasih bintang dan ulasan di Google Maps</h3>
+            <p>
+              Scan QR code di samping pakai kamera HP, atau klik tombol di bawah untuk langsung memberi rating dan ulasan untuk {outletName}.
+            </p>
+            <a className="btn btn-lime" href={targetUrl} target="_blank" rel="noopener noreferrer">
+              Tulis ulasan di Google Maps
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M8 7h9v9" />
+              </svg>
+            </a>
+          </div>
+          <div className="rev-qr-box">
+            <QrCode value={targetUrl} size={168} label={`QR code ulasan Google Maps untuk ${outletName}`} />
+            <span className="rev-qr-cap">Scan untuk kasih bintang ★</span>
+            <span className="rev-qr-sub">{addressShort || ADDRESS_SHORT}</span>
+          </div>
         </div>
       </div>
     </section>

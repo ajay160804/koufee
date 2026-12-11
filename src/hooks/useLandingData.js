@@ -7,6 +7,7 @@ import {
   MAPS_LINK,
   PHONE_DISPLAY,
   PHONE_TEL,
+  REVIEW_LINK,
   WA_LINK,
 } from '../config'
 import { bannerSlides } from '../data/banner'
@@ -51,6 +52,8 @@ const DEFAULT_STATE = {
   phoneTel: PHONE_TEL,
   waLink: WA_LINK,
   mapsLink: MAPS_LINK,
+  reviewLink: REVIEW_LINK,
+  outletName: 'Koufee Coffee Shop Purwakarta',
   igHandle: '@koufeee',
   igUrl: IG_LINK,
   socialProof: {
@@ -217,6 +220,13 @@ export function useLandingData() {
         const igSuffix = igSuffixMatch ? igSuffixMatch[0] : ''
         const igHandle = site.socials?.instagram_handle || ig.handle || '@koufeee'
 
+        const resolvedMapsLink = primaryOutlet?.maps_url || site.menu_section?.book_url || MAPS_LINK
+        const resolvedReviewLink =
+          primaryOutlet?.write_review_url ||
+          (primaryOutlet?.google_place_id
+            ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(primaryOutlet.google_place_id)}`
+            : REVIEW_LINK)
+
         setState((prev) => ({
           revision: prev.revision + 1,
           slides: mapSlides(d.slides),
@@ -232,7 +242,9 @@ export function useLandingData() {
           phoneDisplay,
           phoneTel: normalizePhoneTel(phoneDisplay),
           waLink: normalizeWaLink(primaryOutlet?.reservation_url),
-          mapsLink: primaryOutlet?.maps_url || site.menu_section?.book_url || MAPS_LINK,
+          mapsLink: resolvedMapsLink,
+          reviewLink: resolvedReviewLink,
+          outletName: primaryOutlet?.name || DEFAULT_STATE.outletName,
           igHandle,
           igUrl: site.socials?.instagram_url || IG_LINK,
           socialProof: {

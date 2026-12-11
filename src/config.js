@@ -5,6 +5,8 @@ export const WA_LINK =
   'https://wa.me/6285706057373?text=' + encodeURIComponent('Halo Koufee, saya mau reservasi')
 export const MAPS_LINK =
   'https://www.google.com/maps/search/?api=1&query=Koufee+Coffee+Shop+Purwakarta'
+export const REVIEW_LINK =
+  'https://search.google.com/local/writereview?placeid=ChIJyy86zrEPaS4RFMTqxd4Rms8'
 export const IG_LINK = 'https://www.instagram.com/koufeee/'
 export const ADDRESS_SHORT = 'Jl. Taman Pahlawan No.35, Purwakarta'
 export const ADDRESS_FULL =

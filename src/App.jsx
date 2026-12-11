@@ -31,7 +31,11 @@ export default function App() {
           section={landing.menuSection}
           mapsLink={landing.mapsLink}
         />
-        <Ulasan section={landing.reviewsSection} reviews={landing.reviews} />
+        <Ulasan
+          reviewLink={landing.reviewLink}
+          outletName={landing.outletName}
+          addressShort={landing.addressShort}
+        />
         <Kunjungi
           section={landing.reservationSection}
           waLink={landing.waLink}
